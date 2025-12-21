@@ -110,6 +110,7 @@ export function Header({ currentScreen, currentUser, onNavigate, cartCount, wish
                             <Text style={styles.loginButtonText}>Đăng nhập</Text>
                         </TouchableOpacity>
                     )}
+                    
                 </View>
             </View>
         </View>

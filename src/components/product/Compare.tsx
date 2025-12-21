@@ -139,7 +139,7 @@ export function Compare({ items, onClose, onRemove }: CompareProps) {
 
                                         {/* Specs */}
                                         <View style={styles.specsList}>
-                                            <SpecRow label="Màn hình" value={phone.specs.display} />
+                                            <SpecRow label="Màn hình" value={phone.specs.screen} />
                                             <SpecRow label="Bộ nhớ" value={phone.specs.storage} />
                                             <SpecRow label="RAM" value={phone.specs.ram} />
                                             <SpecRow label="Camera" value={phone.specs.camera} />

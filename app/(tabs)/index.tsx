@@ -1,11 +1,13 @@
 
-
-import React, { useMemo, useState } from 'react';
-import { View, StyleSheet, Alert, Text, TouchableOpacity } from 'react-native';
+import React, { useMemo, useState, useEffect } from 'react';
+import { View, StyleSheet, Alert } from 'react-native';
 
 import { useECommerceState } from '../../src/hooks/useECommerceState';
 import { useProductFiltering } from '../../src/hooks/useProductFiltering';
-import { phones, AppScreens, Phone } from '../../src/data/dummyData';
+import { AppScreens, Phone } from '../../src/data/dummyData';
+
+import { RegisterScreen } from '../../src/screens/RegisterScreen';
+import { LoginScreen } from '../../src/screens/LoginScreen';
 
 import { Header } from '../../src/components/product/ui/Header';
 import { HomePage } from '../../src/components/product/HomePage';
@@ -17,12 +19,35 @@ import { Wishlist } from '../../src/components/product/Wishlist';
 import { Compare } from '../../src/components/product/Compare';
 import { Orders } from '../../src/components/product/Orders';
 
+import { getProducts } from '../../src/services/productService';
+
 export function MainApp() {
+    const [products, setProducts] = useState<Phone[]>([]);
+const [loadingProducts, setLoadingProducts] = useState(true);
+
+useEffect(() => {
+  const loadProducts = async () => {
+    try {
+      const data = await getProducts();
+       console.log('Loaded products:', data); // xem console
+      setProducts(data);
+    } catch (e) {
+      Alert.alert('Lỗi', 'Không tải được sản phẩm');
+    } finally {
+      setLoadingProducts(false);
+    }
+  };
+
+  loadProducts();
+}, []);
+
+    
     const {
         cart,
         wishlist,
         compareList,
         currentUser,
+        loginUser,        // ✅ BẮT BUỘC
         addToCart,
         updateQuantity,
         removeFromCart,
@@ -43,24 +68,24 @@ export function MainApp() {
         priceRange,
         setPriceRange,
         filteredAndSortedPhones,
-    } = useProductFiltering(phones);
+    } = useProductFiltering(products);
 
     const [currentScreen, setCurrentScreen] = useState<AppScreens>(AppScreens.HOME);
+    const [pendingScreen, setPendingScreen] = useState<AppScreens | null>(null); // ✅
     const [selectedPhone, setSelectedPhone] = useState<Phone | null>(null);
     const [lastOrderId, setLastOrderId] = useState<string | null>(null);
 
-    // ✅ derive data bằng useMemo (ĐÚNG CHỖ)
     const wishlistItems = useMemo(
-        () => phones.filter(p => wishlist.includes(p.id)),
-        [wishlist]
+        () => products.filter(p => wishlist.includes(p.id)),
+        [products,wishlist]
     );
-
 
     const compareItems = useMemo(
-        () => phones.filter(p => compareList.includes(p.id)),
-        [compareList]
+        () => products.filter(p => compareList.includes(p.id)),
+        [products,compareList]
     );
-
+    
+    // 🔥 SỬA LOGIC ĐIỀU HƯỚNG
     const navigate = (screen: AppScreens, data: any = null) => {
         if (
             (screen === AppScreens.CART ||
@@ -70,6 +95,7 @@ export function MainApp() {
             !currentUser
         ) {
             Alert.alert('Yêu cầu Đăng nhập', 'Vui lòng đăng nhập để xem thông tin này.');
+            setPendingScreen(screen);              // ✅ LƯU MÀN HÌNH
             setCurrentScreen(AppScreens.LOGIN);
             return;
         }
@@ -79,24 +105,35 @@ export function MainApp() {
         setCurrentScreen(screen);
     };
 
-    const handlePhoneClick = (phone: Phone) =>
-        navigate(AppScreens.DETAILS, phone);
-
-    const handleBackToHome = () => navigate(AppScreens.HOME);
+    const handleBackToHome = () => setCurrentScreen(AppScreens.HOME);
 
     const renderScreen = () => {
+        if (loadingProducts) {
+  return null; // hoặc <ActivityIndicator />
+}
+
         switch (currentScreen) {
             case AppScreens.LOGIN:
+  return (
+    <LoginScreen
+      onLoginSuccess={(user) => {
+        loginUser(user); // từ useECommerceState
+        setCurrentScreen(AppScreens.HOME);
+      }}
+      onBack={handleBackToHome}
+      onGoRegister={() => setCurrentScreen(AppScreens.REGISTER)}
+    />
+  );
+
             case AppScreens.REGISTER:
                 return (
-                    <View style={styles.fullscreenContent}>
-                        <Text style={styles.loginPlaceholderText}>
-                            Vui lòng chuyển sang màn hình Login (Expo Router).
-                        </Text>
-                        <TouchableOpacity onPress={handleBackToHome}>
-                            <Text style={styles.backButtonText}>Quay lại Trang chủ</Text>
-                        </TouchableOpacity>
-                    </View>
+                    <RegisterScreen
+                    onRegisterSuccess={(user) => {
+                        loginUser(user);               // ✅ set currentUser
+                        setCurrentScreen(AppScreens.HOME);
+                    }}
+                    onBack={() => setCurrentScreen(AppScreens.LOGIN)}
+                    />
                 );
 
             case AppScreens.DETAILS:
@@ -106,9 +143,7 @@ export function MainApp() {
                         onBack={handleBackToHome}
                         onAddToCart={addToCart}
                         isInWishlist={wishlist.includes(selectedPhone.id)}
-                        onToggleWishlist={() =>
-                            toggleWishlist(selectedPhone.id)
-                        }
+                        onToggleWishlist={() => toggleWishlist(selectedPhone.id)}
                     />
                 ) : null;
 
@@ -129,7 +164,7 @@ export function MainApp() {
                         phones={wishlistItems}
                         onClose={handleBackToHome}
                         onToggleWishlist={toggleWishlist}
-                        onPhoneClick={handlePhoneClick}
+                        onPhoneClick={(p) => navigate(AppScreens.DETAILS, p)}
                     />
                 );
 
@@ -147,7 +182,7 @@ export function MainApp() {
                     <Checkout
                         items={cart}
                         onBack={() => navigate(AppScreens.CART)}
-                        onOrderComplete={id =>
+                        onOrderComplete={(id) =>
                             navigate(AppScreens.ORDER_SUCCESS, id)
                         }
                         onClearCart={clearCart}
@@ -182,7 +217,7 @@ export function MainApp() {
                         filteredAndSortedPhones={filteredAndSortedPhones}
                         wishlist={wishlist}
                         compareList={compareList}
-                        handlePhoneClick={handlePhoneClick}
+                        handlePhoneClick={(p) => navigate(AppScreens.DETAILS, p)}
                         addToCart={addToCart}
                         toggleWishlist={toggleWishlist}
                         toggleCompare={toggleCompare}
@@ -215,7 +250,6 @@ export function MainApp() {
     );
 }
 
-// export default MainApp; 
 
 const styles = StyleSheet.create({
   container: {
