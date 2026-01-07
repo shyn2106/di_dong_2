@@ -19,7 +19,13 @@ interface PhoneDetailsProps {
 
 export function PhoneDetails({ phone, onBack, onAddToCart, isInWishlist, onToggleWishlist }: PhoneDetailsProps) {
     const [selectedColor, setSelectedColor] = useState(phone.colors[0]);
-
+    const specs = phone.specs ?? {
+  screen: 'Đang cập nhật',
+  storage: 'Đang cập nhật',
+  ram: 'Đang cập nhật',
+  camera: 'Đang cập nhật',
+  battery: 'Đang cập nhật',
+};
     // Sub-component cho hàng thông số kỹ thuật
     const SpecRow = ({ label, value }: { label: string, value: string }) => (
         <View style={styles.specRowContainer}>
@@ -108,7 +114,7 @@ export function PhoneDetails({ phone, onBack, onAddToCart, isInWishlist, onToggl
                     <View>
                         <Text style={styles.sectionTitle}>Thông số kỹ thuật</Text>
                         <View style={styles.specsCard}>
-                            <SpecRow label="Màn hình" value={phone.specs.display} />
+                            <SpecRow label="Màn hình" value={phone.specs.screen} />
                             <SpecRow label="Bộ nhớ" value={phone.specs.storage} />
                             <SpecRow label="RAM" value={phone.specs.ram} />
                             <SpecRow label="Camera" value={phone.specs.camera} />

@@ -44,6 +44,7 @@ export enum AppScreens {
     CHECKOUT = 'checkout',
     ORDER_SUCCESS = 'order_success',
     ORDERS = 'orders',
+     CHATBOT = "CHATBOT", // ✅ thêm dòng này
 }
 
 // Định nghĩa Interface cho mục trong đơn hàng (OrderItem)

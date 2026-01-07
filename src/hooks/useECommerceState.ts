@@ -1,133 +1,173 @@
+
 // import { useState, useEffect } from 'react';
 // import AsyncStorage from '@react-native-async-storage/async-storage';
 // import { toast } from 'sonner';
 // import { Phone, CartItem } from '../data/dummyData';
+// import { logout } from '../services/authService';
+// export interface Order {
+//   id: string;
+//   date: string;
+//   items: CartItem[];
+//   total: number;
+//   status: 'processing' | 'shipped' | 'delivered' | 'cancelled';
+//   shippingInfo: {
+//     fullName: string;
+//     phone: string;
+//     address: string;
+//     city: string;
+//     zipCode: string;
+//   };
+//   paymentMethod: string;
+// }
 
 // export function useECommerceState() {
-//     const [cart, setCart] = useState<CartItem[]>([]);
-//     const [wishlist, setWishlist] = useState<string[]>([]);
-//     const [compareList, setCompareList] = useState<string[]>([]);
-//     const [currentUser, setCurrentUser] = useState<any>(null);
+//   const [cart, setCart] = useState<CartItem[]>([]);
+//   const [wishlist, setWishlist] = useState<string[]>([]);
+//   const [compareList, setCompareList] = useState<string[]>([]);
+//   const [currentUser, setCurrentUser] = useState<any>(null);
+// const [orders, setOrders] = useState<Order[]>([]);
 
-//     // ✅ Load dữ liệu từ AsyncStorage khi app mở
-//     useEffect(() => {
-//         (async () => {
-//             const cartData = await AsyncStorage.getItem('cart');
-//             const wishlistData = await AsyncStorage.getItem('wishlist');
-//             const compareData = await AsyncStorage.getItem('compareList');
-//             const userData = await AsyncStorage.getItem('currentUser');
+//   // ================= LOAD STORAGE =================
+//   useEffect(() => {
+//     const loadStorage = async () => {
+//       try {
+//         const [cartData, wishlistData, compareData, userData] =
+//           await Promise.all([
+//             AsyncStorage.getItem('cart'),
+//             AsyncStorage.getItem('wishlist'),
+//             AsyncStorage.getItem('compareList'),
+//             AsyncStorage.getItem('currentUser'),
+//           ]);
 
-//             if (cartData) setCart(JSON.parse(cartData));
-//             if (wishlistData) setWishlist(JSON.parse(wishlistData));
-//             if (compareData) setCompareList(JSON.parse(compareData));
-//             if (userData) setCurrentUser(JSON.parse(userData));
-//         })();
-//     }, []);
-
-//     // ✅ Đồng bộ storage
-//     useEffect(() => {
-//         AsyncStorage.setItem('cart', JSON.stringify(cart));
-//     }, [cart]);
-
-//     useEffect(() => {
-//         AsyncStorage.setItem('wishlist', JSON.stringify(wishlist));
-//     }, [wishlist]);
-
-//     useEffect(() => {
-//         AsyncStorage.setItem('compareList', JSON.stringify(compareList));
-//     }, [compareList]);
-
-//     useEffect(() => {
-//         AsyncStorage.setItem('currentUser', JSON.stringify(currentUser));
-//     }, [currentUser]);
-
-//     const addToCart = (phone: Phone, selectedColor: string) => {
-//         setCart(prev => {
-//             const index = prev.findIndex(
-//                 item => item.phone.id === phone.id && item.selectedColor === selectedColor
-//             );
-
-//             if (index > -1) {
-//                 toast.success(`Đã tăng số lượng ${phone.name}`);
-//                 return prev.map((item, i) =>
-//                     i === index ? { ...item, quantity: item.quantity + 1 } : item
-//                 );
-//             }
-
-//             toast.success(`Đã thêm ${phone.name} vào giỏ hàng`);
-//             return [...prev, { phone, quantity: 1, selectedColor }];
-//         });
+//         if (cartData) setCart(JSON.parse(cartData));
+//         if (wishlistData) setWishlist(JSON.parse(wishlistData));
+//         if (compareData) setCompareList(JSON.parse(compareData));
+//         if (userData) setCurrentUser(JSON.parse(userData));
+//       } catch (e) {
+//         console.log('Load storage error', e);
+//       }
 //     };
 
-//     const updateQuantity = (phoneId: string, color: string, quantity: number) => {
-//         if (quantity < 1) {
-//             removeFromCart(phoneId, color);
-//             return;
-//         }
-//         setCart(prev =>
-//             prev.map(item =>
-//                 item.phone.id === phoneId && item.selectedColor === color
-//                     ? { ...item, quantity }
-//                     : item
-//             )
+//     loadStorage();
+//   }, []);
+
+//   // ================= SYNC STORAGE =================
+//   useEffect(() => {
+//     AsyncStorage.setItem('cart', JSON.stringify(cart));
+//   }, [cart]);
+
+//   useEffect(() => {
+//     AsyncStorage.setItem('wishlist', JSON.stringify(wishlist));
+//   }, [wishlist]);
+
+//   useEffect(() => {
+//     AsyncStorage.setItem('compareList', JSON.stringify(compareList));
+//   }, [compareList]);
+
+//   useEffect(() => {
+//     if (currentUser) {
+//       AsyncStorage.setItem('currentUser', JSON.stringify(currentUser));
+//     }
+//   }, [currentUser]);
+
+//   // ================= CART =================
+//   const addToCart = (phone: Phone, selectedColor: string) => {
+//     setCart(prev => {
+//       const index = prev.findIndex(
+//         i => i.phone.id === phone.id && i.selectedColor === selectedColor
+//       );
+
+//       if (index > -1) {
+//         toast.success(`Đã tăng số lượng ${phone.name}`);
+//         return prev.map((item, i) =>
+//           i === index ? { ...item, quantity: item.quantity + 1 } : item
 //         );
-//     };
+//       }
 
-//     const removeFromCart = (phoneId: string, color: string) => {
-//         setCart(prev =>
-//             prev.filter(item => !(item.phone.id === phoneId && item.selectedColor === color))
-//         );
-//         toast.warning("Đã xóa khỏi giỏ hàng");
-//     };
+//       toast.success(`Đã thêm ${phone.name} vào giỏ hàng`);
+//       return [...prev, { phone, quantity: 1, selectedColor }];
+//     });
+//   };
 
-//     const clearCart = () => setCart([]);
+//   const updateQuantity = (phoneId: string, color: string, quantity: number) => {
+//     if (quantity < 1) {
+//       removeFromCart(phoneId, color);
+//       return;
+//     }
 
-//     const toggleWishlist = (phoneId: string) => {
-//         setWishlist(prev =>
-//             prev.includes(phoneId)
-//                 ? (toast.info("Đã bỏ yêu thích"), prev.filter(id => id !== phoneId))
-//                 : (toast.success("Đã thêm yêu thích ❤️"), [...prev, phoneId])
-//         );
-//     };
+//     setCart(prev =>
+//       prev.map(item =>
+//         item.phone.id === phoneId && item.selectedColor === color
+//           ? { ...item, quantity }
+//           : item
+//       )
+//     );
+//   };
 
-//     const toggleCompare = (phoneId: string) => {
-//         setCompareList(prev => {
-//             if (prev.includes(phoneId)) {
-//                 toast.info("Đã bỏ so sánh");
-//                 return prev.filter(id => id !== phoneId);
-//             }
-//             if (prev.length >= 3) {
-//                 toast.error("Chỉ được so sánh tối đa 3 sản phẩm");
-//                 return prev;
-//             }
-//             toast.success("Đã thêm vào so sánh");
-//             return [...prev, phoneId];
-//         });
-//     };
+//   const removeFromCart = (phoneId: string, color: string) => {
+//     setCart(prev =>
+//       prev.filter(item => !(item.phone.id === phoneId && item.selectedColor === color))
+//     );
+//     toast.warning('Đã xóa khỏi giỏ hàng');
+//   };
 
-//     const loginUser = (user: any) => setCurrentUser(user);
+//   const clearCart = () => setCart([]);
 
-//     const logoutUser = async () => {
-//         setCurrentUser(null);
-//         await AsyncStorage.removeItem('currentUser');
-//         toast.info("Đã đăng xuất");
-//     };
+//   // ================= WISHLIST =================
+//   const toggleWishlist = (phoneId: string) => {
+//     setWishlist(prev =>
+//       prev.includes(phoneId)
+//         ? (toast.info('Đã bỏ yêu thích'), prev.filter(id => id !== phoneId))
+//         : (toast.success('Đã thêm yêu thích ❤️'), [...prev, phoneId])
+//     );
+//   };
 
-//     return {
-//         cart,
-//         wishlist,
-//         compareList,
-//         currentUser,
-//         addToCart,
-//         updateQuantity,
-//         removeFromCart,
-//         clearCart,
-//         toggleWishlist,
-//         toggleCompare,
-//         loginUser,
-//         logoutUser
-//     };
+//   // ================= COMPARE =================
+//   const toggleCompare = (phoneId: string) => {
+//     setCompareList(prev => {
+//       if (prev.includes(phoneId)) {
+//         toast.info('Đã bỏ so sánh');
+//         return prev.filter(id => id !== phoneId);
+//       }
+//       if (prev.length >= 3) {
+//         toast.error('Chỉ được so sánh tối đa 3 sản phẩm');
+//         return prev;
+//       }
+//       toast.success('Đã thêm vào so sánh');
+//       return [...prev, phoneId];
+//     });
+//   };
+
+//   // ================= AUTH =================
+//   const loginUser = async (user: any) => {
+//     setCurrentUser(user);
+//     await AsyncStorage.setItem('currentUser', JSON.stringify(user));
+//   };
+
+//   const logoutUser = async () => {
+//     await logout(); // Firebase signOut
+//     setCurrentUser(null);
+//     await AsyncStorage.removeItem('currentUser');
+//     toast.info('Đã đăng xuất');
+//   };
+  
+
+//   return {
+//     cart,
+//     wishlist,
+//     compareList,
+//     currentUser,
+//     addToCart,
+//     updateQuantity,
+//     removeFromCart,
+//     clearCart,
+//     toggleWishlist,
+//     toggleCompare,
+//     loginUser,
+//     logoutUser,
+//   };
 // }
+
 // export default useECommerceState;
 import { useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -135,28 +175,53 @@ import { toast } from 'sonner';
 import { Phone, CartItem } from '../data/dummyData';
 import { logout } from '../services/authService';
 
+// ================= ORDER TYPE =================
+export interface Order {
+  id: string;
+  date: string;
+  items: CartItem[];
+  total: number;
+  status: 'processing' | 'shipped' | 'delivered' | 'cancelled';
+  shippingInfo: {
+    fullName: string;
+    phone: string;
+    address: string;
+    city: string;
+    zipCode: string;
+  };
+  paymentMethod: string;
+}
+
 export function useECommerceState() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [compareList, setCompareList] = useState<string[]>([]);
   const [currentUser, setCurrentUser] = useState<any>(null);
+  const [orders, setOrders] = useState<Order[]>([]);
 
   // ================= LOAD STORAGE =================
   useEffect(() => {
     const loadStorage = async () => {
       try {
-        const [cartData, wishlistData, compareData, userData] =
-          await Promise.all([
-            AsyncStorage.getItem('cart'),
-            AsyncStorage.getItem('wishlist'),
-            AsyncStorage.getItem('compareList'),
-            AsyncStorage.getItem('currentUser'),
-          ]);
+        const [
+          cartData,
+          wishlistData,
+          compareData,
+          userData,
+          ordersData,
+        ] = await Promise.all([
+          AsyncStorage.getItem('cart'),
+          AsyncStorage.getItem('wishlist'),
+          AsyncStorage.getItem('compareList'),
+          AsyncStorage.getItem('currentUser'),
+          AsyncStorage.getItem('orders'),
+        ]);
 
         if (cartData) setCart(JSON.parse(cartData));
         if (wishlistData) setWishlist(JSON.parse(wishlistData));
         if (compareData) setCompareList(JSON.parse(compareData));
         if (userData) setCurrentUser(JSON.parse(userData));
+        if (ordersData) setOrders(JSON.parse(ordersData));
       } catch (e) {
         console.log('Load storage error', e);
       }
@@ -177,6 +242,10 @@ export function useECommerceState() {
   useEffect(() => {
     AsyncStorage.setItem('compareList', JSON.stringify(compareList));
   }, [compareList]);
+
+  useEffect(() => {
+    AsyncStorage.setItem('orders', JSON.stringify(orders));
+  }, [orders]);
 
   useEffect(() => {
     if (currentUser) {
@@ -220,12 +289,20 @@ export function useECommerceState() {
 
   const removeFromCart = (phoneId: string, color: string) => {
     setCart(prev =>
-      prev.filter(item => !(item.phone.id === phoneId && item.selectedColor === color))
+      prev.filter(
+        item =>
+          !(item.phone.id === phoneId && item.selectedColor === color)
+      )
     );
     toast.warning('Đã xóa khỏi giỏ hàng');
   };
 
   const clearCart = () => setCart([]);
+
+  // ================= ORDER =================
+  const addOrder = (order: Order) => {
+    setOrders(prev => [order, ...prev]);
+  };
 
   // ================= WISHLIST =================
   const toggleWishlist = (phoneId: string) => {
@@ -259,17 +336,20 @@ export function useECommerceState() {
   };
 
   const logoutUser = async () => {
-    await logout(); // Firebase signOut
+    await logout();
     setCurrentUser(null);
     await AsyncStorage.removeItem('currentUser');
     toast.info('Đã đăng xuất');
   };
 
+  // ================= EXPORT =================
   return {
     cart,
     wishlist,
     compareList,
     currentUser,
+    orders,        // ✅
+    addOrder,      // ✅
     addToCart,
     updateQuantity,
     removeFromCart,
@@ -282,3 +362,4 @@ export function useECommerceState() {
 }
 
 export default useECommerceState;
+

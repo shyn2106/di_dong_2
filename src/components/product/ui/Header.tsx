@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 // Giả định dùng lucide-react-native
-import { Home, User, LogIn, Heart, GitCompare, ShoppingCart, Settings } from 'lucide-react-native'; 
+import { Home, User, LogIn, Heart, GitCompare, ShoppingCart, Settings, MessageCircle } from 'lucide-react-native'; 
 import { AppScreens } from '@/src/data/dummyData';
 
 // Import types (Giả định bạn có định nghĩa cho CurrentUser)
@@ -57,7 +57,14 @@ export function Header({ currentScreen, currentUser, onNavigate, cartCount, wish
 
                 {/* Right Side Icons & Auth */}
                 <View style={styles.iconGroup}>
-                    
+                    {/* ChatBot Button */}
+                            <TouchableOpacity
+                            onPress={() => handleNavigate(AppScreens.CHATBOT)}
+                            style={styles.iconButton}
+                            activeOpacity={0.8}
+                            >
+                            <MessageCircle size={24} color="#0ea5e9" /> 
+                            </TouchableOpacity>
                     {/* Wishlist Button */}
                     <TouchableOpacity onPress={() => handleNavigate(AppScreens.WISHLIST)} style={styles.iconButton} activeOpacity={0.8} >
                         <Heart size={24} color="#ec4899" /> {/* text-pink-500 */}

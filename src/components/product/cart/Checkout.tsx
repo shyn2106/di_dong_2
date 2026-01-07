@@ -5,20 +5,23 @@ import { ArrowLeft, CreditCard, Wallet, Building2, CheckCircle2 } from 'lucide-r
 // Giả định bạn có component CartItem (Phone), ImageWithFallback, và type cho CartItem
 // import { ImageWithFallback } from './ui/ImageWithFallback'; 
 // import { Phone } from '../App';
+import { Order } from '../../../hooks/useECommerceState';
+import { CartItem } from '../../../data/dummyData';
 
-interface Phone {
-    id: string;
-    name: string;
-    price: number;
-    image: string; // URL ảnh
-    // ... các trường khác
-}
 
-interface CartItem {
-    phone: Phone;
-    quantity: number;
-    selectedColor: string;
-}
+// interface Phone {
+//     id: string;
+//     name: string;
+//     price: number;
+//     image: string; // URL ảnh
+//     // ... các trường khác
+// }
+
+// interface CartItem {
+//     phone: Phone;
+//     quantity: number;
+//     selectedColor: string;
+// }
 interface User {
     id: string;
     email: string;
@@ -31,13 +34,14 @@ interface CheckoutProps {
     onBack: () => void;
     onOrderComplete: (orderId: string) => void;
     onClearCart: () => void;
+    addOrder: (order: Order) => void;
     // 🔥 Thêm thuộc tính bị thiếu:
     currentUser: User | null; // Hoặc dùng 'any' nếu không có kiểu cụ thể: currentUser: any;
 }
 
 interface ShippingInfo {
     fullName: string;
-    email: string;
+     email: string;
     phone: string;
     address: string;
     city: string;
@@ -60,7 +64,7 @@ const ImageWithFallback = ({ src, alt, style }: { src: string, alt: string, styl
 );
 
 
-export function Checkout({ items, onBack, onOrderComplete, onClearCart,currentUser }: CheckoutProps) {
+export function Checkout({ items, onBack, onOrderComplete, onClearCart,addOrder,currentUser }: CheckoutProps) {
     const [step, setStep] = useState<'shipping' | 'payment' | 'review'>('shipping');
     const [shippingInfo, setShippingInfo] = useState<ShippingInfo>({
         fullName: '',
@@ -131,26 +135,40 @@ export function Checkout({ items, onBack, onOrderComplete, onClearCart,currentUs
             handleSetStep('review');
         }
     };
+const handlePlaceOrder = async () => {
+  if (!currentUser) {
+    Alert.alert('Lỗi', 'Vui lòng đăng nhập để đặt hàng');
+    return;
+  }
 
-    const handlePlaceOrder = async () => {
-        setProcessing(true);
+  setProcessing(true);
+  await new Promise(resolve => setTimeout(resolve, 1500));
 
-        // --- RN Storege Simulation ---
-        // Lưu ý: Trong React Native, bạn sẽ dùng AsyncStorage
-        // import AsyncStorage from '@react-native-async-storage/async-storage';
-        // await AsyncStorage.getItem('orders');
-        await new Promise(resolve => setTimeout(resolve, 2000));
-        // --- End Simulation ---
+  const orderId = 'ORD' + Date.now();
 
-        const orderId = 'ORD' + Date.now();
-        
-        // Giả lập lưu đơn hàng
-        console.log(`Order Placed: ${orderId} with total ${formatCurrency(total)}`);
+  const newOrder = {
+    id: orderId,
+    date: new Date().toISOString(),
+    items,
+    total,
+     status: 'processing' as const,
+    paymentMethod,
+    shippingInfo: {
+      fullName: shippingInfo.fullName,
+      phone: shippingInfo.phone,
+      address: shippingInfo.address,
+      city: shippingInfo.city,
+      zipCode: shippingInfo.zipCode,
+    },
+  };
 
-        setProcessing(false);
-        onClearCart();
-        onOrderComplete(orderId);
-    };
+  // ✅ LƯU ĐƠN HÀNG
+  addOrder(newOrder);
+
+  setProcessing(false);
+  onClearCart();
+  onOrderComplete(orderId);
+};
 
     // --- Render Functions for Steps ---
 
