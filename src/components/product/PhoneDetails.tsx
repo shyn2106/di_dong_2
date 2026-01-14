@@ -141,163 +141,162 @@ export function PhoneDetails({ phone, onBack, onAddToCart, isInWishlist, onToggl
 }
 
 const styles = StyleSheet.create({
-    screenContainer: {
-        flex: 1,
-        backgroundColor: '#f9fafb', // bg-gray-50
-    },
-    
-    // --- Header (Sticky/Fixed Top) ---
-    header: {
-        backgroundColor: 'white',
-        borderBottomWidth: 1,
-        borderBottomColor: '#e5e7eb', // border-gray-200
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: 16, // px-4
-        paddingVertical: 16, // py-4
-        zIndex: 10,
-    },
-    headerButton: {
-        padding: 8, // p-2
-        borderRadius: 9999, // rounded-full
-    },
-    headerTitle: {
-        flex: 1,
-        fontSize: 20,
-        fontWeight: 'bold',
-        paddingHorizontal: 8,
-    },
+  /* ===== SCREEN ===== */
+  screenContainer: {
+    flex: 1,
+    backgroundColor: '#f9fafb',
+  },
 
-    // --- Main Content ---
-    mainContent: {
-        flex: 1,
-    },
-    imageSection: {
-        backgroundColor: 'white',
-    },
-    imageWrapper: {
-        aspectRatio: 1, // aspect-square
-        maxWidth: 800, // max-w-2xl
-        alignSelf: 'center',
-        overflow: 'hidden',
-    },
-    productImage: {
-        width: '100%',
-        height: '100%',
-    },
-    detailsSection: {
-        paddingHorizontal: 16, // px-4
-        paddingVertical: 24, // py-6
-        rowGap: 24, // space-y-6
-    },
-    brandText: {
-        color: '#6b7280', // text-gray-500
-    },
-    priceRow: {
-        flexDirection: 'row',
-        alignItems: 'baseline',
-        gap: 8, // gap-2
-        marginTop: 4, // mt-1
-    },
-    priceText: {
-        color: '#2563eb', // text-blue-600
-        fontSize: 22,
-        fontWeight: 'bold',
-    },
-    discountText: {
-        color: '#9ca3af', // text-gray-400
-        textDecorationLine: 'line-through',
-        fontSize: 14, // text-sm
-    },
-    sectionTitle: {
-        fontSize: 18,
-        fontWeight: 'bold',
-        marginBottom: 8, // mb-2 / mb-3
-    },
-    descriptionText: {
-        color: '#4b5563', // text-gray-600
-        fontSize: 16,
-        lineHeight: 24,
-    },
+  /* ===== HEADER ===== */
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    backgroundColor: '#fff',
+    borderBottomWidth: 1,
+    borderBottomColor: '#e5e7eb',
+  },
+  headerButton: {
+    padding: 6,
+  },
+  headerTitle: {
+    flex: 1,
+    fontSize: 17,
+    fontWeight: '600',
+    textAlign: 'center',
+    marginHorizontal: 8,
+  },
 
-    // Colors
-    colorOptions: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        gap: 12, // gap-3
-    },
-    colorButton: {
-        paddingHorizontal: 16, // px-4
-        paddingVertical: 8, // py-2
-        borderRadius: 8, // rounded-lg
-        borderWidth: 2, // border-2
-    },
-    colorButtonActive: {
-        borderColor: '#2563eb', // border-blue-600
-        backgroundColor: '#eff6ff', // bg-blue-50
-    },
-    colorButtonInactive: {
-        borderColor: '#e5e7eb', // border-gray-200
-    },
-    colorButtonText: {
-        fontSize: 14, // text-sm
-        fontWeight: '500',
-    },
+  /* ===== SCROLL CONTENT ===== */
+  mainContent: {
+    flex: 1,
+  },
 
-    // Specifications
-    specsCard: {
-        backgroundColor: 'white',
-        borderRadius: 12, // rounded-xl
-        paddingHorizontal: 16, // p-4
-        paddingVertical: 0,
-        rowGap: 0, // space-y-3
-    },
-    specRowContainer: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        paddingVertical: 8, // py-2
-        borderBottomWidth: 1,
-        borderBottomColor: '#f3f4f6', // border-gray-100
-    },
-    specLabel: {
-        color: '#4b5563', // text-gray-600
-        fontSize: 15,
-    },
-    specValue: {
-        fontSize: 15,
-        fontWeight: '500',
-    },
+  /* ===== IMAGE ===== */
+  imageSection: {
+    backgroundColor: '#fff',
+  },
+  imageWrapper: {
+    width: '100%',
+    aspectRatio: 1,
+  },
+  productImage: {
+    width: '100%',
+    height: '100%',
+  },
 
-    // Áp dụng lại border cho các dòng trước đó trong SpecsCard
-    specRowWithBorder: {
-        borderBottomWidth: 1,
-        borderBottomColor: '#f3f4f6', 
-    },
+  /* ===== DETAILS ===== */
+  detailsSection: {
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+    rowGap: 20,
+  },
 
-    // --- Fixed Bottom CTA ---
-    fixedCta: {
-        position: 'absolute',
-        bottom: 0,
-        left: 0,
-        right: 0,
-        backgroundColor: 'white',
-        borderTopWidth: 1,
-        borderTopColor: '#e5e7eb', // border-gray-200
-        padding: 16, // p-4
-    },
-    addToCartButton: {
-        width: '100%',
-        backgroundColor: '#2563eb', // bg-blue-600
-        paddingVertical: 16, // py-4
-        borderRadius: 12, // rounded-xl
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 8, // gap-2
-    },
-    addToCartButtonText: {
-        color: 'white',
-        fontSize: 18,
-        fontWeight: 'bold',
-    },
+  brandText: {
+    fontSize: 13,
+    color: '#6b7280',
+  },
+  priceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  priceText: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#2563eb',
+  },
+  discountText: {
+    fontSize: 13,
+    color: '#9ca3af',
+    marginLeft: 8,
+    textDecorationLine: 'line-through',
+  },
+
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 6,
+  },
+  descriptionText: {
+    fontSize: 14,
+    color: '#4b5563',
+    lineHeight: 20,
+  },
+
+  /* ===== COLORS ===== */
+  colorOptions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  colorButton: {
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 20,
+    borderWidth: 1,
+  },
+  colorButtonActive: {
+    borderColor: '#2563eb',
+    backgroundColor: '#eff6ff',
+  },
+  colorButtonInactive: {
+    borderColor: '#d1d5db',
+    backgroundColor: '#fff',
+  },
+  colorButtonText: {
+    fontSize: 13,
+    fontWeight: '500',
+  },
+
+  /* ===== SPECS ===== */
+  specsCard: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  specRowContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#f3f4f6',
+  },
+  specLabel: {
+    fontSize: 14,
+    color: '#6b7280',
+  },
+  specValue: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#111827',
+  },
+
+  /* ===== FIXED CTA ===== */
+  fixedCta: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: '#fff',
+    padding: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#e5e7eb',
+  },
+  addToCartButton: {
+    backgroundColor: '#2563eb',
+    borderRadius: 14,
+    paddingVertical: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  addToCartButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+    marginLeft: 8,
+  },
 });

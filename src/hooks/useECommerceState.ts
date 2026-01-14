@@ -180,6 +180,7 @@ export interface Order {
   id: string;
   date: string;
   items: CartItem[];
+   userId: string; // ✅ THÊM DÒNG NÀY
   total: number;
   status: 'processing' | 'shipped' | 'delivered' | 'cancelled';
   shippingInfo: {
@@ -201,6 +202,8 @@ export function useECommerceState() {
 
   // ================= LOAD STORAGE =================
   useEffect(() => {
+
+
     const loadStorage = async () => {
       try {
         const [

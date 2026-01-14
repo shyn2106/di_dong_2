@@ -149,6 +149,7 @@ const handlePlaceOrder = async () => {
   const newOrder = {
     id: orderId,
     date: new Date().toISOString(),
+    userId: currentUser.id, // 🔥 DÒNG QUYẾT ĐỊNH
     items,
     total,
      status: 'processing' as const,

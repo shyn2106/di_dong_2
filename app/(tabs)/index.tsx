@@ -8,6 +8,7 @@ import {
   Alert,
   ActivityIndicator
 } from 'react-native';
+import { router } from "expo-router";
 
 import { useECommerceState } from '../../src/hooks/useECommerceState';
 import { useProductFiltering } from '../../src/hooks/useProductFiltering';
@@ -23,7 +24,8 @@ import { Cart } from '../../src/components/product/cart/Cart';
 import { Checkout } from '../../src/components/product/cart/Checkout';
 import { OrderSuccess } from '../../src/components/product/cart/OrderSuccess';
 import { Wishlist } from '../../src/components/product/Wishlist';
-import { Compare } from '../../src/components/product/Compare';
+
+import Compare from '@/src/components/product/Compare';
 import { Orders } from '../../src/components/product/Orders';
 import ChatBotScreen from "../../src/screens/ChatBotScreen";
 
@@ -276,27 +278,61 @@ export function MainApp() {
   );
 }
 
+// const styles = StyleSheet.create({
+//   safe: {
+//     flex: 1,
+//     backgroundColor: '#f3f4f6',
+//   },
+//   root: {
+//     flex: 1,
+//   },
+//   scrollContent: {
+//     flexGrow: 1,
+//     paddingHorizontal: 16,
+//     paddingVertical: 12,
+//   },
+//   fullScreenContent: {
+//     flex: 1,
+//     backgroundColor: '#fff',
+//   },
+//   loadingWrapper: {
+//     flex: 1,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//   },
+// });
 const styles = StyleSheet.create({
+  /* ===== SAFE AREA ===== */
   safe: {
     flex: 1,
-    backgroundColor: '#f3f4f6',
+    backgroundColor: '#f9fafb', // nền app chuẩn mobile
   },
+
   root: {
     flex: 1,
   },
+
+  /* ===== HOME SCROLL ===== */
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: 12,   // 👈 gọn hơn 16
+    paddingTop: 8,
+    paddingBottom: 24,       // 👈 dư đáy cho dễ scroll
   },
+
+  /* ===== FULL SCREEN (Cart, Wishlist, Orders...) ===== */
   fullScreenContent: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#f9fafb',
   },
+
+  /* ===== LOADING ===== */
   loadingWrapper: {
     flex: 1,
-    justifyContent: 'center',
     alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#f9fafb',
   },
 });
+
  export default MainApp;

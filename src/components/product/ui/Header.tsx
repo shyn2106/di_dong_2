@@ -3,6 +3,8 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 // Giả định dùng lucide-react-native
 import { Home, User, LogIn, Heart, GitCompare, ShoppingCart, Settings, MessageCircle } from 'lucide-react-native'; 
 import { AppScreens } from '@/src/data/dummyData';
+import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 
 // Import types (Giả định bạn có định nghĩa cho CurrentUser)
 interface CurrentUser {
@@ -34,6 +36,7 @@ export function Header({ currentScreen, currentUser, onNavigate, cartCount, wish
         onNavigate(screen);
         setIsMenuOpen(false); 
     };
+    const router = useRouter();
 
     // Component Badge (đếm số lượng)
     const Badge = ({ count, color }: { count: number, color: string }) => {
@@ -73,6 +76,12 @@ export function Header({ currentScreen, currentUser, onNavigate, cartCount, wish
                     
                     {/* Compare Button */}
                     <TouchableOpacity onPress={() => handleNavigate(AppScreens.COMPARE)} style={styles.iconButton} activeOpacity={0.8} >
+                    {/* <TouchableOpacity
+  onPress={() => router.push('/compare')}
+  style={styles.iconButton}
+  activeOpacity={0.8}
+> */}
+
                         <GitCompare size={24} color="#14b8a6" /> {/* text-teal-500 */}
                         <Badge count={compareCount} color="#14b8a6" /> {/* bg-teal-500 */}
                     </TouchableOpacity>
@@ -123,143 +132,261 @@ export function Header({ currentScreen, currentUser, onNavigate, cartCount, wish
         </View>
     );
 }
+// export function Header({
+//   currentUser,
+//   cartCount,
+//   wishlistCount,
+//   compareCount,
+//   onLogout,
+// }: HeaderProps) {
+//   const [isMenuOpen, setIsMenuOpen] = useState(false);
+//   const router = useRouter();
+
+//   const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
+
+//   const Badge = ({ count, color }: { count: number; color: string }) => {
+//     if (count === 0) return null;
+//     return (
+//       <View style={[styles.badge, { backgroundColor: color }]}>
+//         <Text style={styles.badgeText}>{count}</Text>
+//       </View>
+//     );
+//   };
+
+//   return (
+//     <View style={styles.header}>
+//       <View style={styles.contentWrapper}>
+//         {/* LOGO */}
+//         <TouchableOpacity
+//           onPress={() => router.push('/')}
+//           style={styles.logoContainer}
+//         >
+//           <Home size={24} color="#4f46e5" />
+//           <Text style={styles.logoText}>iShop</Text>
+//         </TouchableOpacity>
+
+//         {/* ICONS */}
+//         <View style={styles.iconGroup}>
+//           <TouchableOpacity
+//             onPress={() => router.push('/chatbot')}
+//             style={styles.iconButton}
+//           >
+//             <MessageCircle size={24} color="#0ea5e9" />
+//           </TouchableOpacity>
+
+//           <TouchableOpacity
+//             onPress={() => router.push('/wishlist')}
+//             style={styles.iconButton}
+//           >
+//             <Heart size={24} color="#ec4899" />
+//             <Badge count={wishlistCount} color="#ec4899" />
+//           </TouchableOpacity>
+
+//           <TouchableOpacity
+//             onPress={() => router.push('/compare')}
+//             style={styles.iconButton}
+//           >
+//             <GitCompare size={24} color="#14b8a6" />
+//             <Badge count={compareCount} color="#14b8a6" />
+//           </TouchableOpacity>
+
+//           <TouchableOpacity
+//             onPress={() => router.push('/cart')}
+//             style={styles.iconButton}
+//           >
+//             <ShoppingCart size={24} color="#6366f1" />
+//             <Badge count={cartCount} color="#ef4444" />
+//           </TouchableOpacity>
+
+//           {currentUser ? (
+//             <View style={styles.userMenuContainer}>
+//               <TouchableOpacity
+//                 onPress={toggleMenu}
+//                 style={styles.userButton}
+//               >
+//                 <User size={20} color="#4f46e5" />
+//                 <Text style={styles.userButtonText}>
+//                   {currentUser.email.split('@')[0]}
+//                 </Text>
+//               </TouchableOpacity>
+
+//               {isMenuOpen && (
+//                 <View style={styles.dropdownMenu}>
+//                   <TouchableOpacity
+//                     onPress={() => router.push('/orders')}
+//                     style={styles.menuItem}
+//                   >
+//                     <Settings size={16} color="#374151" />
+//                     <Text style={styles.menuItemText}>
+//                       Lịch sử Đơn hàng
+//                     </Text>
+//                   </TouchableOpacity>
+
+//                   <TouchableOpacity
+//                     onPress={onLogout}
+//                     style={[styles.menuItem, styles.logoutItem]}
+//                   >
+//                     <LogIn size={16} color="#dc2626" />
+//                     <Text style={styles.logoutText}>Đăng xuất</Text>
+//                   </TouchableOpacity>
+//                 </View>
+//               )}
+//             </View>
+//           ) : (
+//             <TouchableOpacity
+//               onPress={() => router.push('/login')}
+//               style={styles.loginButton}
+//             >
+//               <LogIn size={20} color="white" />
+//               <Text style={styles.loginButtonText}>Đăng nhập</Text>
+//             </TouchableOpacity>
+//           )}
+//         </View>
+//       </View>
+//     </View>
+//   );
+// }
 
 const styles = StyleSheet.create({
-    header: {
-        // sticky top-0 được xử lý bằng việc đặt Header ở đầu View gốc
-        backgroundColor: 'white',
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 3,
-        elevation: 4, // shadow-md
-        zIndex: 20,
-        padding: 16, // p-4
-        borderBottomWidth: 1,
-        borderBottomColor: '#e5e7eb', // border
-    },
-    contentWrapper: {
-        // container mx-auto flex justify-between items-center
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        // Giả định padding horizontal đã được áp dụng bởi Header View
-    },
-    logoContainer: {
-        // text-2xl font-extrabold text-indigo-600 cursor-pointer flex items-center gap-2
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8, // gap-2
-    },
-    logoText: {
-        fontSize: 24, // text-2xl
-        fontWeight: '900', // font-extrabold
-        color: '#4f46e5', // text-indigo-600
-    },
-    
-    // --- Right Icons ---
-    iconGroup: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 16, // space-x-4
-    },
-    iconButton: {
-        padding: 8, // p-2
-        borderRadius: 9999, // rounded-full
-        position: 'relative',
-        // hover:bg-... transition không mô phỏng được dễ dàng
-    },
-    
-    // Badge
-    badge: {
-        position: 'absolute',
-        top: -4, // transform translate-y-1/2
-        right: -4, // transform translate-x-1/2
-        width: 20, 
-        height: 20, 
-        borderRadius: 10,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    badgeText: {
-        fontSize: 10, // text-xs
-        fontWeight: 'bold',
-        color: 'white', // text-red-100 (đã bị ghi đè bởi color)
-    },
+  header: {
+    backgroundColor: '#fff',
+    paddingTop: 12, // tránh tai thỏ
+    paddingBottom: 10,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e5e7eb',
+    elevation: 6,
+    zIndex: 20,
+  },
 
-    // --- Authentication ---
-    loginButton: {
-        // bg-teal-500 text-white font-semibold hover:bg-teal-600
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 4, // gap-1
-        padding: 8, // p-2
-        borderRadius: 8, // rounded-lg
-        backgroundColor: '#10b981', // bg-teal-500
-    },
-    loginButtonText: {
-        color: 'white',
-        fontWeight: '600',
-    },
-    
-    // --- User Menu ---
-    userMenuContainer: {
-        position: 'relative',
-        zIndex: 30, // Đảm bảo dropdown nằm trên các phần tử khác
-    },
-    userButton: {
-        // bg-indigo-50 text-indigo-600 font-semibold hover:bg-indigo-100
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 4, // gap-1
-        padding: 8, // p-2
-        borderRadius: 9999, // rounded-full
-        backgroundColor: '#eef2ff', // bg-indigo-50
-    },
-    userButtonText: {
-        color: '#4f46e5', // text-indigo-600
-        fontWeight: '600',
-        // Ẩn trên sm:inline không áp dụng cho RN
-    },
-    
-    // Dropdown (absolute position)
-    dropdownMenu: {
-        position: 'absolute',
-        top: 45, // mt-2 (Dưới nút User)
-        right: 0,
-        width: 192, // w-48
-        backgroundColor: 'white',
-        borderRadius: 8, // rounded-lg
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 5 },
-        shadowOpacity: 0.1,
-        shadowRadius: 10, // shadow-xl
-        elevation: 10,
-        paddingVertical: 4, // py-1
-        borderWidth: 1,
-        borderColor: '#f3f4f6', // border-gray-100
-        zIndex: 50,
-    },
-    menuItem: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8, // gap-2
-        paddingHorizontal: 16, // px-4
-        paddingVertical: 8, // py-2
-        // hover:bg-gray-100 không áp dụng
-    },
-    menuItemText: {
-        fontSize: 14, // text-sm
-        color: '#374151', // text-gray-700
-    },
-    logoutItem: {
-        // text-red-600 hover:bg-red-50 border-t mt-1
-        borderTopWidth: 1,
-        borderTopColor: '#e5e7eb',
-        marginTop: 4,
-    },
-    logoutText: {
-        fontSize: 14,
-        color: '#dc2626', // text-red-600
-    }
+  contentWrapper: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+
+  /* ===== LOGO ===== */
+  logoContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  logoText: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#4f46e5',
+    marginLeft: 6,
+  },
+
+  /* ===== ICON GROUP ===== */
+  iconGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  iconButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 6,
+  },
+
+  /* ===== BADGE ===== */
+  badge: {
+    position: 'absolute',
+    top: 2,
+    right: 2,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+  },
+  badgeText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#fff',
+  },
+
+  /* ===== LOGIN BUTTON ===== */
+  loginButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#10b981',
+    paddingHorizontal: 12,
+    height: 40,
+    borderRadius: 20,
+    marginLeft: 8,
+  },
+  loginButtonText: {
+    color: '#fff',
+    fontWeight: '600',
+    marginLeft: 4,
+    fontSize: 14,
+  },
+
+  /* ===== USER BUTTON ===== */
+  userMenuContainer: {
+    position: 'relative',
+  },
+  userButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#eef2ff',
+    paddingHorizontal: 10,
+    height: 40,
+    borderRadius: 20,
+    marginLeft: 8,
+  },
+  userButtonText: {
+    marginLeft: 6,
+    color: '#4f46e5',
+    fontWeight: '600',
+    fontSize: 14,
+    maxWidth: 90,
+  },
+
+  /* ===== DROPDOWN ===== */
+  dropdownMenu: {
+    position: 'absolute',
+    top: 48,
+    right: 0,
+    width: 200,
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    paddingVertical: 6,
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowRadius: 10,
+    elevation: 12,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+    zIndex: 100,
+  },
+
+  menuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+  },
+  menuItemText: {
+    marginLeft: 8,
+    fontSize: 15,
+    color: '#374151',
+  },
+
+  logoutItem: {
+    borderTopWidth: 1,
+    borderTopColor: '#f3f4f6',
+    marginTop: 4,
+  },
+  logoutText: {
+    marginLeft: 8,
+    fontSize: 15,
+    color: '#dc2626',
+    fontWeight: '600',
+  },
 });
