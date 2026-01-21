@@ -30,6 +30,8 @@ import { Orders } from '../../src/components/product/Orders';
 import ChatBotScreen from "../../src/screens/ChatBotScreen";
 
 import { getProducts } from '../../src/services/productService';
+import AboutScreen from '@/src/screens/AboutScreen';
+import ProfileScreen from '@/src/screens/ProfileScreen';
 
 export function MainApp() {
   const [products, setProducts] = useState<Phone[]>([]);
@@ -199,6 +201,20 @@ export function MainApp() {
             currentUser={currentUser}
           />
         );
+  //       case AppScreens.PROFILE:
+  // return <ProfileScreen onLogout={handleLogout} />;
+  case AppScreens.PROFILE:
+  return (
+    <ProfileScreen
+      onLogout={() => {
+        logoutUser();                 // clear localStorage + state
+        setCurrentScreen(AppScreens.HOME); // 👈 về trang chủ chưa đăng nhập
+      }}
+    />
+  );
+
+
+
 
       case AppScreens.ORDER_SUCCESS:
         return lastOrderId && (
@@ -217,6 +233,10 @@ export function MainApp() {
 
       case AppScreens.ORDERS:
         return <Orders onBack={handleBackToHome} />;
+       case AppScreens.ABOUT:
+  return <AboutScreen onBack={handleBackToHome} />;
+
+
 
       default:
         return (
@@ -278,29 +298,7 @@ export function MainApp() {
   );
 }
 
-// const styles = StyleSheet.create({
-//   safe: {
-//     flex: 1,
-//     backgroundColor: '#f3f4f6',
-//   },
-//   root: {
-//     flex: 1,
-//   },
-//   scrollContent: {
-//     flexGrow: 1,
-//     paddingHorizontal: 16,
-//     paddingVertical: 12,
-//   },
-//   fullScreenContent: {
-//     flex: 1,
-//     backgroundColor: '#fff',
-//   },
-//   loadingWrapper: {
-//     flex: 1,
-//     justifyContent: 'center',
-//     alignItems: 'center',
-//   },
-// });
+
 const styles = StyleSheet.create({
   /* ===== SAFE AREA ===== */
   safe: {

@@ -1,251 +1,218 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-// Giả định dùng lucide-react-native
-import { Home, User, LogIn, Heart, GitCompare, ShoppingCart, Settings, MessageCircle } from 'lucide-react-native'; 
-import { AppScreens } from '@/src/data/dummyData';
-import { router } from 'expo-router';
-import { useRouter } from 'expo-router';
 
-// Import types (Giả định bạn có định nghĩa cho CurrentUser)
+import React, { useState, useRef } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Animated, Easing } from 'react-native';
+import {
+  Home,
+  User,
+  LogIn,
+  Heart,
+  GitCompare,
+  ShoppingCart,
+  Settings,
+  MessageCircle,
+  Info,
+} from 'lucide-react-native';
+import { AppScreens } from '@/src/data/dummyData';
+import { useRouter } from 'expo-router';
+import { UserCircle } from 'lucide-react-native';
+
+// ===== Types =====
 interface CurrentUser {
-    email: string;
-    // ... các trường khác
+  email: string;
 }
 
 interface HeaderProps {
-    currentScreen: AppScreens;
-    currentUser: CurrentUser | null;
-    onNavigate: (screen: AppScreens, data?: any) => void;
-    cartCount: number;
-    wishlistCount: number;
-    compareCount: number;
-    onLogout: () => void;
+  currentScreen: AppScreens;
+  currentUser: CurrentUser | null;
+  onNavigate: (screen: AppScreens, data?: any) => void;
+  cartCount: number;
+  wishlistCount: number;
+  compareCount: number;
+  onLogout: () => void;
 }
 
-export function Header({ currentScreen, currentUser, onNavigate, cartCount, wishlistCount, compareCount, onLogout }: HeaderProps) {
-    const [isMenuOpen, setIsMenuOpen] = useState(false);
+export function Header({
+  currentScreen,
+  currentUser,
+  onNavigate,
+  cartCount,
+  wishlistCount,
+  compareCount,
+  onLogout,
+}: HeaderProps) {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const dropdownAnim = useRef(new Animated.Value(0)).current;
+  const router = useRouter();
 
-    // Ẩn Header ở màn hình đăng nhập, đăng ký
-    if (currentScreen === 'login' || currentScreen === 'register') return null;
+  // Ẩn header ở login/register
+  if (currentScreen === 'login' || currentScreen === 'register') return null;
 
-    // Hàm đóng mở dropdown
-    const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
+  // ===== Dropdown animation =====
+  const toggleMenu = () => {
+    if (isMenuOpen) {
+      Animated.timing(dropdownAnim, {
+        toValue: 0,
+        duration: 150,
+        useNativeDriver: true,
+      }).start(() => setIsMenuOpen(false));
+    } else {
+      setIsMenuOpen(true);
+      Animated.timing(dropdownAnim, {
+        toValue: 1,
+        duration: 200,
+        easing: Easing.out(Easing.ease),
+        useNativeDriver: true,
+      }).start();
+    }
+  };
 
-    // Xử lý navigate và đóng menu
-    const handleNavigate = (screen: AppScreens) => {
-        onNavigate(screen);
-        setIsMenuOpen(false); 
-    };
-    const router = useRouter();
+  const handleNavigate = (screen: AppScreens) => {
+    Animated.timing(dropdownAnim, {
+      toValue: 0,
+      duration: 120,
+      useNativeDriver: true,
+    }).start(() => {
+      setIsMenuOpen(false);
+      onNavigate(screen);
+    });
+  };
 
-    // Component Badge (đếm số lượng)
-    const Badge = ({ count, color }: { count: number, color: string }) => {
-        if (count === 0) return null;
-        return (
-            <View style={[styles.badge, { backgroundColor: color }]}>
-                <Text style={styles.badgeText}>{count}</Text>
-            </View>
-        );
-    };
-
+  // ===== Badge =====
+  const Badge = ({ count, color }: { count: number; color: string }) => {
+    if (count === 0) return null;
     return (
-        <View style={styles.header}>
-            <View style={styles.contentWrapper}>
-                
-                {/* Logo / Home Button */}
-                <TouchableOpacity onPress={() => handleNavigate(AppScreens.HOME)} style={styles.logoContainer}>
-                    <Home size={24} color="#4f46e5" /> {/* text-indigo-600 */}
-                    <Text style={styles.logoText}>iShop</Text>
-                </TouchableOpacity>
-
-                {/* Right Side Icons & Auth */}
-                <View style={styles.iconGroup}>
-                    {/* ChatBot Button */}
-                            <TouchableOpacity
-                            onPress={() => handleNavigate(AppScreens.CHATBOT)}
-                            style={styles.iconButton}
-                            activeOpacity={0.8}
-                            >
-                            <MessageCircle size={24} color="#0ea5e9" /> 
-                            </TouchableOpacity>
-                    {/* Wishlist Button */}
-                    <TouchableOpacity onPress={() => handleNavigate(AppScreens.WISHLIST)} style={styles.iconButton} activeOpacity={0.8} >
-                        <Heart size={24} color="#ec4899" /> {/* text-pink-500 */}
-                        <Badge count={wishlistCount} color="#ec4899" /> {/* bg-pink-500 */}
-                    </TouchableOpacity>
-                    
-                    {/* Compare Button */}
-                    <TouchableOpacity onPress={() => handleNavigate(AppScreens.COMPARE)} style={styles.iconButton} activeOpacity={0.8} >
-                    {/* <TouchableOpacity
-  onPress={() => router.push('/compare')}
-  style={styles.iconButton}
-  activeOpacity={0.8}
-> */}
-
-                        <GitCompare size={24} color="#14b8a6" /> {/* text-teal-500 */}
-                        <Badge count={compareCount} color="#14b8a6" /> {/* bg-teal-500 */}
-                    </TouchableOpacity>
-                    
-                    {/* Cart Button */}
-                    <TouchableOpacity onPress={() => handleNavigate(AppScreens.CART)} style={styles.iconButton} activeOpacity={0.8} >
-                        <ShoppingCart size={24} color="#6366f1" /> {/* text-indigo-500 */}
-                        <Badge count={cartCount} color="#ef4444" /> {/* bg-red-500 */}
-                    </TouchableOpacity>
-
-                    {/* Authentication/User Menu */}
-                    {currentUser ? (
-                        <View style={styles.userMenuContainer}>
-                            <TouchableOpacity onPress={toggleMenu} style={styles.userButton} activeOpacity={0.8} >
-                                <User size={20} color="#4f46e5" />
-                                <Text style={styles.userButtonText}>{currentUser.email.split('@')[0]}</Text>
-                            </TouchableOpacity>
-
-                            {/* Dropdown Menu (Sử dụng absolute position) */}
-                            {isMenuOpen && (
-                                <View style={styles.dropdownMenu}>
-                                    <TouchableOpacity 
-                                        onPress={() => handleNavigate(AppScreens.ORDERS)} 
-                                        style={styles.menuItem}
-                                    >
-                                        <Settings size={16} color="#374151" />
-                                        <Text style={styles.menuItemText}>Lịch sử Đơn hàng</Text>
-                                    </TouchableOpacity>
-                                    <TouchableOpacity 
-                                        onPress={onLogout} 
-                                        style={[styles.menuItem, styles.logoutItem]}
-                                    >
-                                        <LogIn size={16} color="#dc2626" />
-                                        <Text style={styles.logoutText}>Đăng xuất</Text>
-                                    </TouchableOpacity>
-                                </View>
-                            )}
-                        </View>
-                    ) : (
-                        <TouchableOpacity onPress={() => handleNavigate(AppScreens.LOGIN)} style={styles.loginButton} activeOpacity={0.8}>
-                            <LogIn size={20} color="white" />
-                            <Text style={styles.loginButtonText}>Đăng nhập</Text>
-                        </TouchableOpacity>
-                    )}
-                    
-                </View>
-            </View>
-        </View>
+      <View style={[styles.badge, { backgroundColor: color }]}>
+        <Text style={styles.badgeText}>{count}</Text>
+      </View>
     );
+  };
+
+  return (
+    <View style={styles.header}>
+      <View style={styles.contentWrapper}>
+        {/* Logo */}
+        <TouchableOpacity
+          onPress={() => handleNavigate(AppScreens.HOME)}
+          style={styles.logoContainer}
+        >
+          <Home size={24} color="#4f46e5" />
+          <Text style={styles.logoText}>iShop</Text>
+        </TouchableOpacity>
+
+        {/* Right icons */}
+        <View style={styles.iconGroup}>
+          <TouchableOpacity
+            onPress={() => handleNavigate(AppScreens.CHATBOT)}
+            style={styles.iconButton}
+          >
+            <MessageCircle size={24} color="#0ea5e9" />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => handleNavigate(AppScreens.WISHLIST)}
+            style={styles.iconButton}
+          >
+            <Heart size={24} color="#ec4899" />
+            <Badge count={wishlistCount} color="#ec4899" />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => handleNavigate(AppScreens.COMPARE)}
+            style={styles.iconButton}
+          >
+            <GitCompare size={24} color="#14b8a6" />
+            <Badge count={compareCount} color="#14b8a6" />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => handleNavigate(AppScreens.CART)}
+            style={styles.iconButton}
+          >
+            <ShoppingCart size={24} color="#6366f1" />
+            <Badge count={cartCount} color="#ef4444" />
+          </TouchableOpacity>
+
+          {/* User / Auth */}
+          {currentUser ? (
+            <View style={styles.userMenuContainer}>
+              <TouchableOpacity onPress={toggleMenu} style={styles.userButton}>
+                <User size={20} color="#4f46e5" />
+                <Text style={styles.userButtonText}>
+                  {currentUser.email.split('@')[0]}
+                </Text>
+              </TouchableOpacity>
+
+              {isMenuOpen && (
+                <Animated.View
+                  style={[
+                    styles.dropdownMenu,
+                    {
+                      opacity: dropdownAnim,
+                      transform: [
+                        {
+                          translateY: dropdownAnim.interpolate({
+                            inputRange: [0, 1],
+                            outputRange: [-10, 0],
+                          }),
+                        },
+                        {
+                          scale: dropdownAnim.interpolate({
+                            inputRange: [0, 1],
+                            outputRange: [0.95, 1],
+                          }),
+                        },
+                      ],
+                    },
+                  ]}
+                >
+                  <TouchableOpacity
+                    onPress={() => handleNavigate(AppScreens.PROFILE)}
+                    style={styles.menuItem}
+                  >
+                    <UserCircle size={16} color="#2563eb" />
+                    <Text style={styles.menuItemText}>Hồ sơ cá nhân</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => handleNavigate(AppScreens.ORDERS)}
+                    style={styles.menuItem}
+                  >
+                    <Settings size={16} color="#374151" />
+                    <Text style={styles.menuItemText}>Lịch sử đơn hàng</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={() => handleNavigate(AppScreens.ABOUT)}
+                    style={styles.menuItem}
+                  >
+                    <Info size={16} color="#2563eb" />
+                    <Text style={styles.menuItemText}>Giới thiệu</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={onLogout}
+                    style={[styles.menuItem, styles.logoutItem]}
+                  >
+                    <LogIn size={16} color="#dc2626" />
+                    <Text style={styles.logoutText}>Đăng xuất</Text>
+                  </TouchableOpacity>
+                </Animated.View>
+              )}
+            </View>
+          ) : (
+            <TouchableOpacity
+              onPress={() => handleNavigate(AppScreens.LOGIN)}
+              style={styles.loginButton}
+            >
+              <LogIn size={20} color="#fff" />
+              <Text style={styles.loginButtonText}>Đăng nhập</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      </View>
+    </View>
+  );
 }
-// export function Header({
-//   currentUser,
-//   cartCount,
-//   wishlistCount,
-//   compareCount,
-//   onLogout,
-// }: HeaderProps) {
-//   const [isMenuOpen, setIsMenuOpen] = useState(false);
-//   const router = useRouter();
 
-//   const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
 
-//   const Badge = ({ count, color }: { count: number; color: string }) => {
-//     if (count === 0) return null;
-//     return (
-//       <View style={[styles.badge, { backgroundColor: color }]}>
-//         <Text style={styles.badgeText}>{count}</Text>
-//       </View>
-//     );
-//   };
-
-//   return (
-//     <View style={styles.header}>
-//       <View style={styles.contentWrapper}>
-//         {/* LOGO */}
-//         <TouchableOpacity
-//           onPress={() => router.push('/')}
-//           style={styles.logoContainer}
-//         >
-//           <Home size={24} color="#4f46e5" />
-//           <Text style={styles.logoText}>iShop</Text>
-//         </TouchableOpacity>
-
-//         {/* ICONS */}
-//         <View style={styles.iconGroup}>
-//           <TouchableOpacity
-//             onPress={() => router.push('/chatbot')}
-//             style={styles.iconButton}
-//           >
-//             <MessageCircle size={24} color="#0ea5e9" />
-//           </TouchableOpacity>
-
-//           <TouchableOpacity
-//             onPress={() => router.push('/wishlist')}
-//             style={styles.iconButton}
-//           >
-//             <Heart size={24} color="#ec4899" />
-//             <Badge count={wishlistCount} color="#ec4899" />
-//           </TouchableOpacity>
-
-//           <TouchableOpacity
-//             onPress={() => router.push('/compare')}
-//             style={styles.iconButton}
-//           >
-//             <GitCompare size={24} color="#14b8a6" />
-//             <Badge count={compareCount} color="#14b8a6" />
-//           </TouchableOpacity>
-
-//           <TouchableOpacity
-//             onPress={() => router.push('/cart')}
-//             style={styles.iconButton}
-//           >
-//             <ShoppingCart size={24} color="#6366f1" />
-//             <Badge count={cartCount} color="#ef4444" />
-//           </TouchableOpacity>
-
-//           {currentUser ? (
-//             <View style={styles.userMenuContainer}>
-//               <TouchableOpacity
-//                 onPress={toggleMenu}
-//                 style={styles.userButton}
-//               >
-//                 <User size={20} color="#4f46e5" />
-//                 <Text style={styles.userButtonText}>
-//                   {currentUser.email.split('@')[0]}
-//                 </Text>
-//               </TouchableOpacity>
-
-//               {isMenuOpen && (
-//                 <View style={styles.dropdownMenu}>
-//                   <TouchableOpacity
-//                     onPress={() => router.push('/orders')}
-//                     style={styles.menuItem}
-//                   >
-//                     <Settings size={16} color="#374151" />
-//                     <Text style={styles.menuItemText}>
-//                       Lịch sử Đơn hàng
-//                     </Text>
-//                   </TouchableOpacity>
-
-//                   <TouchableOpacity
-//                     onPress={onLogout}
-//                     style={[styles.menuItem, styles.logoutItem]}
-//                   >
-//                     <LogIn size={16} color="#dc2626" />
-//                     <Text style={styles.logoutText}>Đăng xuất</Text>
-//                   </TouchableOpacity>
-//                 </View>
-//               )}
-//             </View>
-//           ) : (
-//             <TouchableOpacity
-//               onPress={() => router.push('/login')}
-//               style={styles.loginButton}
-//             >
-//               <LogIn size={20} color="white" />
-//               <Text style={styles.loginButtonText}>Đăng nhập</Text>
-//             </TouchableOpacity>
-//           )}
-//         </View>
-//       </View>
-//     </View>
-//   );
-// }
 
 const styles = StyleSheet.create({
   header: {

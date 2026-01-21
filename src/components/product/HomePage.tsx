@@ -9,9 +9,7 @@ import { SearchBar } from './ui/SearchBar';
 import { FilterSort, SortByType } from './ui/FilterSort';
 
 
-// 🚨 ĐIỂM SỬA LỖI QUAN TRỌNG: 
-// 1. XÓA BỎ CÁC ĐỊNH NGHĨA Interface Spec, ColorOption, và Phone CỤC BỘ.
-// 2. IMPORT PHONE TỪ FILE MODELS CHUNG ĐÃ ĐƯỢC CẬP NHẬT.
+
 // Giả định file models nằm tại './data/models'
 import { Phone,AppScreens } from '../../data/dummyData'; // ⬅️ Dùng Phone đã được export từ file models
 
@@ -136,24 +134,27 @@ export function HomePage({
 }
 
 const styles = StyleSheet.create({
+  /* ===== ROOT ===== */
   container: {
     flex: 1,
-    backgroundColor: '#f3f4f6', // xám nhạt kiểu mobile
+    backgroundColor: '#f9fafb',
   },
 
   scrollViewContent: {
-    paddingHorizontal: 12,
-    paddingTop: 8,
+    paddingHorizontal: 14,
+    paddingTop: 10,
+    paddingBottom: 24,
   },
 
+  /* ===== HEADER ===== */
   headerRow: {
-    marginBottom: 12,
-    gap: 8, // RN >= 0.71 ok
+    marginBottom: 16,
+    gap: 10,
   },
 
   title: {
-    fontSize: 20,
-    fontWeight: '700',
+    fontSize: 22,
+    fontWeight: '800',
     color: '#111827',
   },
 
@@ -161,59 +162,65 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
 
-  /* ===== Empty state ===== */
+  /* ===== EMPTY STATE ===== */
   emptyState: {
-    padding: 24,
+    marginTop: 40,
+    padding: 28,
     backgroundColor: '#ffffff',
-    borderRadius: 12,
-    marginTop: 24,
+    borderRadius: 20,
     alignItems: 'center',
-    elevation: 3,
+    shadowColor: '#000',
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    elevation: 4,
   },
 
   emptyText: {
     fontSize: 15,
-    color: '#4b5563',
+    color: '#6b7280',
     textAlign: 'center',
     lineHeight: 22,
   },
 
   resetButton: {
-    marginTop: 12,
+    marginTop: 14,
     paddingVertical: 8,
   },
 
   resetButtonText: {
     color: '#2563eb',
-    fontWeight: '600',
+    fontWeight: '700',
     fontSize: 15,
   },
 
-  /* ===== Grid sản phẩm ===== */
+  /* ===== GRID SẢN PHẨM ===== */
   productListGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    marginTop: 16,
-    marginHorizontal: -8,
+    marginTop: 8,
+    marginHorizontal: -6,
   },
 
   cardContainer: {
     width: '50%',
-    paddingHorizontal: 8,
-    marginBottom: 16,
+    paddingHorizontal: 6,
+    marginBottom: 14,
   },
 
-  /* ===== Compare bar ===== */
+  /* ===== COMPARE BAR ===== */
   compareBar: {
     position: 'absolute',
-    left: 12,
-    right: 12,
-    bottom: 12,
-    backgroundColor: '#10b981',
-    borderRadius: 16,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    elevation: 10,
+    left: 14,
+    right: 14,
+    bottom: 14,
+    backgroundColor: '#2563eb',
+    borderRadius: 20,
+    paddingVertical: 14,
+    paddingHorizontal: 18,
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    elevation: 12,
   },
 
   compareBarContent: {
@@ -225,26 +232,27 @@ const styles = StyleSheet.create({
   compareBarText: {
     color: '#ffffff',
     fontSize: 14,
+    fontWeight: '500',
     flexShrink: 1,
   },
 
   compareCountText: {
-    fontWeight: '700',
+    fontWeight: '800',
   },
 
   compareButton: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#ffffff',
-    paddingVertical: 6,
-    paddingHorizontal: 14,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
     borderRadius: 999,
   },
 
   compareButtonText: {
-    color: '#10b981',
-    fontWeight: '600',
-    marginLeft: 4,
+    color: '#2563eb',
+    fontWeight: '700',
+    marginLeft: 6,
     fontSize: 14,
   },
 });
